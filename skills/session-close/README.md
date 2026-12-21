@@ -33,3 +33,11 @@ First task next session: send one test refund email and read it.
 ```
 
 It pairs with [session-start](../session-start), which reads what this writes.
+
+## The close format
+
+The close report uses the same five-block envelope as [session-start](../session-start), in 15 lines.
+The one difference is how it ends. On a successful close, `NEXT` becomes `PENDING` (what waits for next
+time, owed by nobody yet) and the last line is always `CLOSED`. A session has one next action or it is
+over, never both. Open decisions stay visible and optional. A failed close keeps `NEXT` and is not
+closed. Full example: [references/example.md](references/example.md).

@@ -34,3 +34,18 @@ NO-GO: pull and settle the 2 files first.
 It never commits, pulls, edits or deletes. A NO-GO is a success: it says what's wrong and waits.
 
 It pairs with [session-close](../session-close), which writes the handoff this one reads.
+
+## The executive format
+
+The report is not free prose. It is a fixed envelope, so you read less and the chat costs fewer tokens:
+
+| Block | For | Budget |
+|---|---|---|
+| STATE | What is true now, the session mode, GO or NO-GO | 1 line |
+| DECIDE | One [decision brief](../decision-brief) per open decision | 22 lines each |
+| FACTS | Verified items, each with its source, or marked `[unverified]` | as needed |
+| NEXT | Exactly one recommended action | 1 to 2 lines |
+| DETAIL | Reasoning, collapsed until you ask | hidden |
+
+The whole report fits 25 lines. Then it shows a startup menu and **waits for your pick**. Its ranking is a
+recommendation, not the agenda. Full example: [references/example.md](references/example.md).

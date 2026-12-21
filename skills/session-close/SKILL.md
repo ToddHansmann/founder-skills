@@ -1,6 +1,6 @@
 ---
 name: session-close
-description: End-of-session ritual. Verify work landed on disk, commit granularly, rebase-pull and push, update the repo's handoff or memory doc, and state exactly one first task for next session. Use at the end of any working session, or when the user says "wrap up", "close out", or "create a handoff".
+description: End-of-session ritual. Verify work landed on disk, commit granularly, rebase-pull and push, update the repo's handoff or memory doc, and state exactly one first task for next session, then report in a fixed short format that ends on a CLOSED line. Use at the end of any working session, or when the user says "wrap up", "close out", or "create a handoff".
 ---
 
 # session-close
@@ -27,8 +27,33 @@ not skip the verification steps.
      completed `TODO.md` items, and add newly discovered tasks.
 5. **One first task.** End the doc with exactly ONE explicit "first task for next session": a single
    action, not a list.
-6. **Close.** Report to the user: commits pushed (count and subjects), doc updated (path), and the first
-   task, in five lines or fewer.
+6. **Close.** Report in the format below.
+
+## The close format
+
+Use the same five-block envelope as `session-start`: STATE, DECIDE, FACTS, NEXT, DETAIL, in that order.
+STATE is one line with the session mode and the verdict. FACTS carry a source in brackets, or
+`[unverified]`. A recommendation never goes in FACTS. Budget: 15 lines, not counting briefs
+([decision-brief](../decision-brief), 22 lines each) or DETAIL.
+
+Then one thing changes, **only when the close succeeds**:
+
+| Open session | Closed session |
+|---|---|
+| `NEXT`: exactly one action owed now | `PENDING`: what waits for next session, owed by nobody yet |
+| ends on DECISIONS or DETAIL | ends on `CLOSED`, always the last line |
+
+- `NEXT` and `PENDING` never appear together. A session has one next action or it is over.
+- Open decisions stay visible, reframed as input for next time. The DECISIONS block still prints, marked
+  optional. A reply to it is applied at the next start.
+- `CLOSED` is last, after DETAIL, with one fixed sentence: nothing further is expected, and the start
+  command begins the next session. Nothing prints below it.
+- A close that **fails** is not closed. It keeps `NEXT`, and the one action is clearing the blockers.
+
+**Why:** a passing close that still ends on a live-looking NEXT reads as an open session. The last line
+should settle it. And the briefs are for you to rule on, so they are not allowed to block the close.
+
+A full example is in [references/example.md](references/example.md).
 
 ## Rules
 

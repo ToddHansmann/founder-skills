@@ -1,6 +1,6 @@
 # founder-skills
 
-Four Claude Code skills for people who build and ship alone.
+Five Claude Code skills for people who build and ship alone.
 
 Working alone with an agent goes wrong in predictable ways. A session starts in the wrong place. It
 ends with work that never reached the repo. A product ships because it looked fine. Three sessions ask
@@ -8,8 +8,9 @@ you questions at once. Each skill here is a fixed procedure for one of those.
 
 | Skill | The problem | What you get |
 |---|---|---|
-| [**session-start**](skills/session-start) | The session starts in the wrong repo, on stale code, or repeats work already running | A six-step gate that ends in GO or NO-GO before anything is touched |
-| [**session-close**](skills/session-close) | Work is lost, and the next session spends its first hour working out where you were | Verified, committed, pushed work, a written handoff, and exactly one first task |
+| [**session-start**](skills/session-start) | The session starts in the wrong repo, on stale code, or repeats work already running | A six-step gate, then a short fixed-format report and a startup menu that waits for your pick |
+| [**session-close**](skills/session-close) | Work is lost, and the next session spends its first hour working out where you were | Verified, committed, pushed work, a written handoff, one first task, and a report that ends on CLOSED |
+| [**decision-brief**](skills/decision-brief) | Decisions arrive as paragraphs, and silence means nothing | A short brief with one recommendation and a default-if-silent, answered with one reply block |
 | [**ship-check**](skills/ship-check) | "It looks fine" reaches real users | Twelve checks, each passed only with evidence, ranked by who gets hurt |
 | [**lanes**](skills/lanes) | Parallel sessions collide, and all of them wait on you | One lead, up to three briefed lanes, one list of what needs you |
 
@@ -25,6 +26,23 @@ first run, `ship-check` found failures in both products.
   ranked table, a single list.
 - **Stopping is a good result.** A NO-GO or a failed check is the skill working.
 
+
+## The output format
+
+`session-start`, `session-close` and `decision-brief` share one report shape, because the founder's
+reading time, and the tokens it burns in chat, are the cost to cut:
+
+```
+STATE    one line: what is true now, and the verdict
+DECIDE   a short brief per open decision: options, context, impact, risk, one recommendation
+FACTS    verified items only, each with its source, or marked [unverified]
+NEXT     exactly one action
+DETAIL   collapsed until asked
+```
+
+Decisions come back as one pre-filled `DECISIONS` block, and a decision nobody answers has a stated
+default. A closed session swaps `NEXT` for `PENDING` and ends on a `CLOSED` line.
+
 ## Install
 
 ```bash
@@ -37,7 +55,7 @@ got three projects today, use lanes". Each folder has its own page explaining ev
 
 ## Where they come from
 
-These four are the portable part of a larger operating system I built for my one-person studio. **The
+These five are the portable part of a larger operating system I built for my one-person studio. **The
 rest is not in this repo,** because it is scripts tied to my own files. It is worth knowing what shape
 it takes:
 
