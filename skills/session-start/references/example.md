@@ -16,7 +16,9 @@ DECIDE  DECISION REQUIRED
                    If silent: stays Deferred, back on 2027-01-10.
         Recommend  Approve. Small, reversible, existing customers untouched.
 
-FACTS   handoff 04-12 loaded; first task was "finish the refund email"  [docs/handoffs/HANDOFF-27.04.12.md]
+FACTS   last close 04-12; 2 rows carried  [git log -1 STATE.md]
+        O-14 "finish the refund email": still open, today's task extends it  [STATE.md]
+        O-15 "check webhook retries": done, 3 retries seen in the log  [dashboard, 04-13]
         2 files uncommitted, 3 behind origin  [git status -sb]
         env files untouched, guard intact  [git ls-files, existence only]
         no background work found  [task list]

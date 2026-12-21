@@ -1,38 +1,47 @@
 # session-close
 
-Ends a session so the next one can start without working anything out again.
+Ends a session so the next one can start without working anything out again. It is a gate: if a check
+fails, the session is not closed.
 
-**Say:** "wrap up", "close out" or "create a handoff".
+**Say:** "wrap up", "close out" or "close".
 
-## The six steps
+## What it writes
+
+- **A state file** holding what is open right now, as a list of rows with an id, an owner and a next
+  step. It is overwritten each close. Git keeps the history.
+- **A close card** as the commit body of that file. Not a separate document.
+
+There are no dated handoff files. [session-start](../session-start) reads the state file back.
+
+## The seven steps
 
 | Step | What it does | Why |
 |---|---|---|
 | 1. Verify work landed | Checks git status and the diff. If expected changes are missing, it stops and commits nothing | An agent can report a change that never reached disk |
-| 2. Commit granularly | One concern per commit, in your repo's message style. Never `.env` files or secrets | You can undo one thing without undoing everything |
-| 3. Sync and push | Pull with rebase, then push. Never forces. Asks first if the push would deploy | Other people and tools commit too |
-| 4. Update the memory | A dated handoff, or your `CLAUDE.md` and `TODO.md`, in whichever style the repo already uses | The next session reads this, not your chat history |
-| 5. One first task | Exactly one action for next time, never a list | A list is a decision you have to make again |
-| 6. Close | Commits, document and first task in five lines or fewer | You can read it on your way out |
+| 2. Save unfinished work | Commits finished work granularly. Commits half-done work as a `WIP:` snapshot, explicit paths only, not pushed | Nothing is ever left only in a working tree |
+| 3. Carried work becomes rows | Anything the next session must do becomes an open row in the state file | Notes get lost. Rows get tracked |
+| 4. Run the checks | Real defects block the close. Housekeeping only warns | A gate that always needs an override is not a gate |
+| 5. Sync and push | Fetch, pull with rebase, push the finished commits. Never forces. Hands deploying pushes to [deploy-guard](../deploy-guard) | Other people and tools commit too |
+| 6. Write state and card | Updates the state file and commits it with the card as the body | The record is in git, next to the work |
+| 7. Close | Reports in five blocks and ends on `CLOSED` | You can read it on your way out |
 
 ## The rules
 
-- It never merges branches, pushes to a branch you didn't work on, or deletes anything.
-- If tests or a build ran, their last state goes in the handoff. They aren't re-run just to write it.
-- A session that ends mid-task says so: what's half done, what's verified and what's untested.
+- It never merges branches, pushes a branch you didn't work on, or deletes anything.
+- Never `git add -A`. Explicit paths only.
+- The card has no "carrying" line. The card may cite open rows. It never adds work that has no row.
+- If you override a failed check, you say so in words and the card records it.
 
 ## What you see
 
 Made up to show the format:
 
 ```
-Pushed 3 commits: fix refund email date, add retry to webhook, update handoff
-Handoff: docs/handoffs/HANDOFF-27.04.12.md
-Tests 84/84 at last run. Refund email is half done: template written, not sent in test.
-First task next session: send one test refund email and read it.
+STATE   [execution] Closed clean. 2 commits pushed, 1 WIP snapshot kept local.
+FACTS   refund email half done: template written, not sent in test  [WIP commit a1b2c3d]
+PENDING O-14 send one test refund email and read it
+CLOSED  Session closed. Nothing further is expected. Run the start command to begin the next one.
 ```
-
-It pairs with [session-start](../session-start), which reads what this writes.
 
 ## The close format
 

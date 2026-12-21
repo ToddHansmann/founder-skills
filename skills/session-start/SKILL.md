@@ -1,33 +1,51 @@
 ---
 name: session-start
-description: Start-of-session gate. Confirm the right repo for the task, load the last handoff or CLAUDE.md, verify env guard and git sync state, and check for leftover background work, then report in a fixed short format and wait for the founder to pick the day's focus. Use at the start of a working session, especially when a prompt doc is being fed in or resuming after an interruption.
+description: Start-of-session gate. Confirm the right repo for the task, read the state file and its open items, account for everything carried over, verify git sync and env guard, check for leftover background work, then report in a fixed short format and wait for the founder to pick the day's focus. Use at the start of a working session, when resuming after an interruption, or when asked "where were we".
 ---
 
 # session-start
 
-Verify the session is starting in the right place with accurate context. A cheap checklist: run it before
-any real work. If any check fails, STOP and report. Do not start the task.
+Verify the session is starting in the right place with accurate context. A cheap gate: run it before any
+real work. If a check fails, STOP and report. Do not start the task.
+
+## What it reads
+
+One **state file** (for example `STATE.md` at the repo root, or wherever the repo's `CLAUDE.md` says). It
+holds what is open right now and nothing else: a short current-state paragraph and an `## Open` list,
+one row per thing someone still has to do, each with an id, a one-line description, an owner and the
+next step. [session-close](../session-close) is the only thing that writes it. It is overwritten, never
+appended to, because git already keeps the history.
+
+If the repo has none, say so in FACTS and offer to create one at the next close. Do not invent one now.
+If the repo still keeps dated handoff files, read the latest as background, treat any `## Open` row as
+the owner of its work, and do not write a new handoff.
 
 ## Steps
 
-1. **Right repo?** Compare the current working directory against the repo or project named in the task or
-   prompt doc. If they don't match, or the task names files that don't exist here, STOP: "This prompt
-   targets <X>, but we're in <Y>." Catching it here costs seconds.
-2. **Load context.** Read the most recent handoff (`docs/handoffs/`) or `CLAUDE.md` plus `TODO.md`. State
-   the recorded FIRST TASK from last session and whether today's task matches, extends, or replaces it.
-3. **Git state.** `git status --short` and `git fetch && git status -sb`: report dirty files, unpushed
-   commits, and commits upstream not yet pulled. Pull with rebase before editing shared files.
-4. **Env guard.** Confirm `.env*` files are untouched and any fail-loud guards are intact. Never read env
-   contents. Check existence and tracked status only.
-5. **Leftover background work.** Check for still-running or recently completed background agents or tasks
-   from a prior session, especially after a usage-limit interruption or restart. If prior work on the same
-   scope exists (a saved report, a live agent), resume or reuse it. Do not start duplicate scans.
-6. **Report in the format below, then show the startup menu and wait.**
+1. **Right repo?** Compare the working directory with the repo or project the task names. If they don't
+   match, or the named files don't exist here, STOP: "This task targets <X>, but we're in <Y>."
+2. **Read the state.** Read the state file and `CLAUDE.md`. Note the last close's commit body (the close
+   card) with `git log -1 --format=%B -- <state file>`.
+3. **Reconcile every carried item.** Each `## Open` row left by the last session is accounted for before
+   new work opens: **done** (with the evidence), **deferred** (with a reason and a date) or **blocked**
+   (with what it waits on). A row nobody can classify is a finding, not something to skip.
+4. **Git state.** `git fetch`, then `git status -sb`. Report dirty files, unpushed commits and commits
+   upstream you don't have. A leading `WIP` commit is unfinished work the last close saved: say so, and
+   do not pull over it. Fetch before allocating any id, so two branches don't hand out the same one.
+5. **Env guard.** Confirm `.env*` files are untouched and any fail-loud guards are intact. Never read
+   their contents. Check existence and tracked status only.
+6. **Leftover background work.** Look for still-running or finished background agents, tasks or reports
+   from an earlier session on the same scope, especially after a usage-limit stop or a restart. Reuse
+   them. Do not start a duplicate scan.
+7. **Report in the format below, then show the startup menu and wait.**
+
+If one of the steps could not run (no network, no state file, a tool missing), say so on the first line.
+A resume that quietly skipped a check reads as a clean one.
 
 ## The report format
 
-A fixed envelope: the same five blocks in the same order every time, so the founder knows where to look
-and can stop reading early.
+A fixed envelope: the same five blocks in the same order every time, so you know where to look and can
+stop reading early.
 
 | Block | What goes in it | Budget |
 |---|---|---|
@@ -43,15 +61,16 @@ and can stop reading early.
 - The first time a code or id appears, say in plain words what it is.
 - If any decision is open, end with the DECISIONS reply block from `decision-brief`.
 
-**Why:** the founder reads what is true, what needs them, and the one next move, in that order. Someone
-who stops after NEXT has lost nothing they had to see, and the chat stays short and cheap.
+**Why:** you read what is true, what needs you, and the one next move, in that order. Someone who stops
+after NEXT has lost nothing they had to see, and the chat stays short and cheap.
 
 ## The startup menu
 
-After the report, do not start work. Name the highest-priority project with one reason, list the
-founder's projects as a numbered menu plus "Other", and **wait for the pick**. Your ranking is a
-recommendation, not the agenda. If something critical is on fire (an outage, a hard deadline, a
-security issue), put it above the menu with two choices: deal with it, or continue anyway.
+After the report, do not start work. Name the highest-priority project with one reason, list your
+projects as a numbered menu plus "Other", and **wait for the pick**. Rank revenue work first, then
+commitments with dates, then unblocking, then housekeeping. Your ranking is a recommendation, not the
+agenda. If something critical is on fire (an outage, a hard deadline, a security issue), put it above
+the menu with two choices: deal with it, or continue anyway.
 
 **Why:** an agent that picks the day's work has made the day's biggest decision without asking.
 
@@ -59,6 +78,6 @@ A full example is in [references/example.md](references/example.md).
 
 ## Rules
 
-- This skill reads and reports only. It never commits, pulls, edits, or deletes anything.
-- Account for each carryover item from the last handoff (done, deferred or blocked) before new work opens.
+- This skill reads and reports only. It never commits, pulls, edits or deletes anything.
+- Every carried `## Open` row is done, deferred or blocked before new work opens.
 - A NO-GO is a successful outcome. Say what's wrong and wait.
